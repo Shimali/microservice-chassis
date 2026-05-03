@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: ${SERVICE_NAME:my-service}
+
+  # OAuth2 Resource Server — replace with your OIDC provider's issuer URI
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OAUTH2_ISSUER_URI:https://your-auth-server/realms/your-realm}
+
+  # Database
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mydb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+server:
+  port: ${PORT:8080}
+
+# Actuator — expose health, info, metrics for monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: "@project.version@"
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Structured logging — JSON format for Splunk / CloudWatch ingestion
+logging:
+  pattern:
+    console: '{"timestamp":"%d{ISO8601}","level":"%p","service":"${spring.application.name}","correlationId":"%X{correlationId}","logger":"%logger{36}","message":"%msg"}%n'
+
+# Virtual threads (Spring Boot 3.2+)
+spring:
+  threads:
+    virtual:
+      enabled: true
